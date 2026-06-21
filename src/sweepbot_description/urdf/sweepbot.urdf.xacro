@@ -1,0 +1,299 @@
+<?xml version="1.0"?>
+<robot name="sweepbot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="use_sim_time" default="true"/>
+  <xacro:property name="body_radius" value="0.235"/>
+  <xacro:property name="body_height" value="0.145"/>
+  <xacro:property name="body_mass" value="4.5"/>
+  <xacro:property name="wheel_radius" value="0.055"/>
+  <xacro:property name="wheel_width" value="0.035"/>
+  <xacro:property name="wheel_separation" value="0.345"/>
+  <xacro:property name="caster_radius" value="0.025"/>
+
+  <material name="mat_body"><color rgba="0.05 0.13 0.16 1.0"/></material>
+  <material name="mat_shell"><color rgba="0.78 0.86 0.82 1.0"/></material>
+  <material name="mat_wheel"><color rgba="0.02 0.02 0.02 1.0"/></material>
+  <material name="mat_brush"><color rgba="0.96 0.62 0.20 1.0"/></material>
+  <material name="mat_lidar"><color rgba="0.1 0.1 0.1 1.0"/></material>
+
+  <xacro:macro name="cylinder_inertial" params="mass radius length">
+    <inertial>
+      <mass value="${mass}"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <inertia
+        ixx="${mass * (3 * radius * radius + length * length) / 12.0}"
+        ixy="0" ixz="0"
+        iyy="${mass * (3 * radius * radius + length * length) / 12.0}"
+        iyz="0"
+        izz="${mass * radius * radius / 2.0}"/>
+    </inertial>
+  </xacro:macro>
+
+  <xacro:macro name="box_inertial" params="mass x y z">
+    <inertial>
+      <mass value="${mass}"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <inertia
+        ixx="${mass * (y * y + z * z) / 12.0}" ixy="0" ixz="0"
+        iyy="${mass * (x * x + z * z) / 12.0}" iyz="0"
+        izz="${mass * (x * x + y * y) / 12.0}"/>
+    </inertial>
+  </xacro:macro>
+
+  <link name="base_footprint"/>
+
+  <joint name="base_footprint_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 ${wheel_radius}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 ${body_height / 2.0}" rpy="0 0 0"/>
+      <geometry><cylinder radius="${body_radius}" length="${body_height}"/></geometry>
+      <material name="mat_body"/>
+    </visual>
+    <collision name="body_collision">
+      <origin xyz="0 0 ${body_height / 2.0}" rpy="0 0 0"/>
+      <geometry><cylinder radius="${body_radius}" length="${body_height}"/></geometry>
+    </collision>
+    <xacro:cylinder_inertial mass="${body_mass}" radius="${body_radius}" length="${body_height}"/>
+  </link>
+
+  <link name="bumper_link">
+    <visual>
+      <origin xyz="0 0 ${body_height / 2.0}" rpy="0 0 0"/>
+      <geometry><cylinder radius="${body_radius + 0.025}" length="${body_height * 0.82}"/></geometry>
+      <material name="mat_shell"/>
+    </visual>
+    <collision name="bumper_collision">
+      <origin xyz="0 0 ${body_height / 2.0}" rpy="0 0 0"/>
+      <geometry><cylinder radius="${body_radius + 0.03}" length="${body_height * 0.88}"/></geometry>
+    </collision>
+    <xacro:cylinder_inertial mass="0.6" radius="${body_radius + 0.025}" length="${body_height * 0.82}"/>
+  </link>
+
+  <joint name="bumper_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="bumper_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <xacro:macro name="drive_wheel" params="side y">
+    <link name="${side}_wheel_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="${pi / 2.0} 0 0"/>
+        <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+        <material name="mat_wheel"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="${pi / 2.0} 0 0"/>
+        <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+      </collision>
+      <xacro:cylinder_inertial mass="0.35" radius="${wheel_radius}" length="${wheel_width}"/>
+    </link>
+    <joint name="${side}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${side}_wheel_link"/>
+      <origin xyz="0 ${y} 0" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <dynamics damping="0.02" friction="0.01"/>
+    </joint>
+    <gazebo reference="${side}_wheel_link">
+      <mu1>1.2</mu1>
+      <mu2>1.2</mu2>
+      <kp>1000000.0</kp>
+      <kd>20.0</kd>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:drive_wheel side="left" y="${wheel_separation / 2.0}"/>
+  <xacro:drive_wheel side="right" y="${-wheel_separation / 2.0}"/>
+
+  <xacro:macro name="caster" params="name x y">
+    <link name="${name}_caster_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry><sphere radius="${caster_radius}"/></geometry>
+        <material name="mat_wheel"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry><sphere radius="${caster_radius}"/></geometry>
+      </collision>
+      <inertial>
+        <mass value="0.08"/>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <inertia ixx="0.00002" ixy="0" ixz="0" iyy="0.00002" iyz="0" izz="0.00002"/>
+      </inertial>
+    </link>
+    <joint name="${name}_caster_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="${name}_caster_link"/>
+      <origin xyz="${x} ${y} ${-wheel_radius + caster_radius}" rpy="0 0 0"/>
+    </joint>
+    <gazebo reference="${name}_caster_link">
+      <mu1>0.02</mu1>
+      <mu2>0.02</mu2>
+      <kp>500000.0</kp>
+      <kd>5.0</kd>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:caster name="front" x="0.155" y="0"/>
+  <xacro:caster name="rear" x="-0.155" y="0"/>
+  <xacro:caster name="center" x="0" y="0"/>
+
+  <link name="brush_link">
+    <visual>
+      <origin xyz="0.16 0 -0.018" rpy="${pi / 2.0} 0 ${pi / 2.0}"/>
+      <geometry><cylinder radius="0.018" length="0.29"/></geometry>
+      <material name="mat_brush"/>
+    </visual>
+    <collision>
+      <origin xyz="0.16 0 -0.018" rpy="${pi / 2.0} 0 ${pi / 2.0}"/>
+      <geometry><cylinder radius="0.018" length="0.29"/></geometry>
+    </collision>
+    <xacro:cylinder_inertial mass="0.12" radius="0.018" length="0.29"/>
+  </link>
+  <joint name="brush_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="brush_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <link name="lidar_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.045" length="0.045"/></geometry>
+      <material name="mat_lidar"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.045" length="0.045"/></geometry>
+    </collision>
+    <xacro:cylinder_inertial mass="0.18" radius="0.045" length="0.045"/>
+  </link>
+  <joint name="lidar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="lidar_link"/>
+    <origin xyz="0.02 0 ${body_height + 0.035}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="imu_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.04 0.03 0.015"/></geometry>
+      <material name="mat_lidar"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.04 0.03 0.015"/></geometry>
+    </collision>
+    <xacro:box_inertial mass="0.04" x="0.04" y="0.03" z="0.015"/>
+  </link>
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="-0.04 0 ${body_height + 0.015}" rpy="0 0 0"/>
+  </joint>
+
+  <gazebo reference="base_link">
+    <material>Gazebo/DarkGreen</material>
+    <mu1>0.5</mu1>
+    <mu2>0.5</mu2>
+  </gazebo>
+
+  <gazebo>
+    <plugin name="sweepbot_diff_drive" filename="libgazebo_ros_diff_drive.so">
+      <ros>
+        <namespace>/</namespace>
+        <remapping>cmd_vel:=cmd_vel</remapping>
+        <remapping>odom:=odom</remapping>
+      </ros>
+      <update_rate>50</update_rate>
+      <left_joint>left_wheel_joint</left_joint>
+      <right_joint>right_wheel_joint</right_joint>
+      <command_topic>cmd_vel</command_topic>
+      <odometry_topic>odom</odometry_topic>
+      <wheel_separation>${wheel_separation}</wheel_separation>
+      <wheel_diameter>${2.0 * wheel_radius}</wheel_diameter>
+      <max_wheel_torque>20</max_wheel_torque>
+      <max_wheel_acceleration>3.5</max_wheel_acceleration>
+      <publish_odom>true</publish_odom>
+      <publish_odom_tf>true</publish_odom_tf>
+      <publish_wheel_tf>true</publish_wheel_tf>
+      <odometry_frame>odom</odometry_frame>
+      <robot_base_frame>base_footprint</robot_base_frame>
+    </plugin>
+  </gazebo>
+
+  <gazebo reference="lidar_link">
+    <sensor name="lidar" type="ray">
+      <always_on>true</always_on>
+      <visualize>true</visualize>
+      <update_rate>10</update_rate>
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>720</samples>
+            <resolution>1</resolution>
+            <min_angle>-${pi}</min_angle>
+            <max_angle>${pi}</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.08</min>
+          <max>8.0</max>
+          <resolution>0.01</resolution>
+        </range>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.006</stddev>
+        </noise>
+      </ray>
+      <plugin name="sweepbot_laser" filename="libgazebo_ros_ray_sensor.so">
+        <ros>
+          <namespace>/</namespace>
+          <remapping>~/out:=scan</remapping>
+        </ros>
+        <output_type>sensor_msgs/LaserScan</output_type>
+        <frame_name>lidar_link</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <gazebo reference="imu_link">
+    <sensor name="imu" type="imu">
+      <always_on>true</always_on>
+      <update_rate>100</update_rate>
+      <visualize>false</visualize>
+      <plugin name="sweepbot_imu" filename="libgazebo_ros_imu_sensor.so">
+        <ros>
+          <namespace>/</namespace>
+          <remapping>~/out:=imu/data</remapping>
+        </ros>
+        <frame_name>imu_link</frame_name>
+        <initial_orientation_as_reference>false</initial_orientation_as_reference>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <gazebo reference="bumper_link">
+    <sensor name="bumper_contact" type="contact">
+      <always_on>true</always_on>
+      <update_rate>30</update_rate>
+      <contact>
+        <collision>bumper_collision</collision>
+      </contact>
+      <plugin name="sweepbot_bumper" filename="libgazebo_ros_bumper.so">
+        <ros>
+          <namespace>/</namespace>
+          <remapping>bumper_states:=bumper_states</remapping>
+        </ros>
+        <frame_name>bumper_link</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
+</robot>

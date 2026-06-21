@@ -1,0 +1,18 @@
+sweep_task_manager:
+  ros__parameters:
+    autostart: false
+    start_delay_sec: 5.0
+    complete_threshold: 0.995
+    return_complete_threshold: 0.98
+    status_period_sec: 1.0
+
+coverage_monitor:
+  ros__parameters:
+    map_topic: coverage_regions
+    base_frame: base_footprint
+    global_frame: map
+    cleaning_radius: 0.265
+    update_period: 0.20
+    progress_topic: sweepbot/coverage_progress
+    coverage_map_topic: cleaned_map
+    cleanable_min_value: 1

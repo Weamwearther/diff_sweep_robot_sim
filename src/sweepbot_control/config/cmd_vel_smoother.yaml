@@ -1,0 +1,14 @@
+cmd_vel_smoother:
+  ros__parameters:
+    input_topic: cmd_vel_raw
+    output_topic: cmd_vel
+    rate_hz: 30.0
+    max_linear_speed: 0.35
+    max_angular_speed: 1.4
+    max_linear_accel: 0.55
+    max_angular_accel: 2.2
+    command_timeout: 0.6
+    wheel_separation: 0.345
+    wheel_radius: 0.055
+    max_wheel_speed: 9.0
+    wheel_speed_topic: wheel_speeds

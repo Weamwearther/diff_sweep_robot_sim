@@ -1,0 +1,25 @@
+map_server:
+  ros__parameters:
+    use_sim_time: true
+    yaml_filename: ""
+
+amcl:
+  ros__parameters:
+    use_sim_time: true
+    base_frame_id: base_footprint
+    odom_frame_id: odom
+    global_frame_id: map
+    scan_topic: scan
+    min_particles: 500
+    max_particles: 2000
+    laser_max_range: 8.0
+    update_min_d: 0.1
+    update_min_a: 0.1
+    transform_tolerance: 0.5
+    resample_interval: 1
+    set_initial_pose: true
+    initial_pose:
+      x: -4.05
+      y: 2.95
+      z: 0.0
+      yaw: -1.57

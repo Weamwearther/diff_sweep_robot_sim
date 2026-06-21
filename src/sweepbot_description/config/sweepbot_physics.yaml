@@ -1,0 +1,16 @@
+body:
+  radius: 0.235
+  height: 0.145
+  mass: 4.5
+wheels:
+  radius: 0.055
+  width: 0.035
+  separation: 0.345
+  friction_mu: 1.2
+casters:
+  radius: 0.025
+  friction_mu: 0.02
+sensors:
+  lidar_range: 8.0
+  lidar_samples: 720
+  imu_rate_hz: 100

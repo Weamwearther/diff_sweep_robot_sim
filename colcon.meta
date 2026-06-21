@@ -1,0 +1,22 @@
+{
+  "names": {
+    "sweepbot_description": {
+      "cmake-args": ["-DCMAKE_BUILD_TYPE=Release"]
+    },
+    "sweepbot_gazebo": {
+      "cmake-args": ["-DCMAKE_BUILD_TYPE=Release"]
+    },
+    "sweepbot_control": {
+      "cmake-args": ["-DCMAKE_BUILD_TYPE=Release"]
+    },
+    "sweepbot_localization": {
+      "cmake-args": ["-DCMAKE_BUILD_TYPE=Release"]
+    },
+    "sweepbot_planner": {
+      "cmake-args": ["-DCMAKE_BUILD_TYPE=Release"]
+    },
+    "sweepbot_task": {
+      "cmake-args": ["-DCMAKE_BUILD_TYPE=Release"]
+    }
+  }
+}
