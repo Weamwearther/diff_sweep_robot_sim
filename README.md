@@ -17,6 +17,7 @@
 - 按机器人实际经过的面积统计清扫覆盖率，而不是简单按路径点数量估算。
 - 达到覆盖率阈值后自动规划回充路径，并在到达充电点后结束任务。
 - 在 RViz 中显示地图、机器人、全局路径、局部轨迹、分区和已清扫区域。
+<img width="1885" height="974" alt="image" src="https://github.com/user-attachments/assets/582cd3ed-de2a-428d-b5c1-e56dde98b86d" />
 
 ## 2. 技术栈
 
